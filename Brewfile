@@ -1,11 +1,9 @@
-tap "atlassian/homebrew-acli"
 tap "dsully/tap"
 #tap "nikitabobko/tap"
 tap "darrylmorley/whatcable"
 
 
 brew "dsully/tap/macos-defaults"
-brew "atlassian/homebrew-acli/acli"
 brew "bash"
 brew "bat"
 brew "curl"
@@ -53,7 +51,7 @@ cask "iterm2"
 cask "stats"
 cask "meld"
 # cask "visual-studio-code"
-cask "dbeaver-community"
+#cask "dbeaver-community"
 # cask "cursor"
 cask "darrylmorley/whatcable/whatcable"
 
