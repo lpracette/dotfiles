@@ -1,2 +1,5 @@
 .DS_Store
 dotfiles/.DS_Store
+
+# Claude Code session ledgers
+.claude/ledgers/
