@@ -1,52 +1,16 @@
 return {
   {
-    'zbirenbaum/copilot.lua',
-    config = function()
-      require('copilot').setup({
-        suggestion = {
-          auto_trigger = true,
-          keymap = {
-            accept = '<C-E>',
-          },
-        },
-        filetypes = {
-          markdown = true,
-          yaml = true,
-        },
-      })
-    end,
-  },
-  {
-    'olimorris/codecompanion.nvim',
-    dependencies = {
-      'nvim-lua/plenary.nvim',
-      'nvim-treesitter/nvim-treesitter',
-      'lalitmee/codecompanion-spinners.nvim',
-      'nvim-lualine/lualine.nvim',
-    },
+    'coder/claudecode.nvim',
+    dependencies = { 'folke/snacks.nvim' },
     opts = {
-      opts = {
-        log_level = 'INFO',
-      },
-      extensions = {
-        spinner = {
-          opts = {
-            style = 'snacks',
-          },
-        },
-      },
+      terminal = { provider = 'none' },
+      diff_opts = { layout = 'vertical' }, -- or "unified"
     },
     keys = {
-      { '<leader>cc', ':CodeCompanionChat<CR>', desc = 'CodeCompanion: Chat' },
-      { '<leader>cp', ':CodeCompanion<CR>', desc = 'CodeCompanion: prompt' },
-      { '<leader>ca', ':CodeCompanionActions<CR>', mode = { 'v', 'n' }, desc = 'CodeCompanion: actions' },
-      { '<leader>ce', ':CodeCompanion /doc<CR>', mode = 'v', desc = 'CodeCompanion: add documentation to selection' },
-    },
-    cmd = {
-      'CodeCompanion',
-      'CodeCompanionChat',
-      'CodeCompanionActions',
-      'CodeCompanionCmd',
+      { '<leader>as', '<cmd>ClaudeCodeSend<cr>', mode = 'v', desc = 'Send selection' },
+      { '<leader>ab', '<cmd>ClaudeCodeAdd %<cr>', desc = 'Add buffer' },
+      { '<leader>aa', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Accept diff' },
+      { '<leader>ad', '<cmd>ClaudeCodeDiffDeny<cr>', desc = 'Deny diff' },
     },
   },
 }

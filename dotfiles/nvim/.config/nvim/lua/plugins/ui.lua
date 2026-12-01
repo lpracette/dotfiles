@@ -1,6 +1,5 @@
 return {
   { 'nvim-tree/nvim-web-devicons' },
-  { 'AndreM222/copilot-lualine' },
   {
     'akinsho/bufferline.nvim',
     dependencies = 'nvim-tree/nvim-web-devicons',
@@ -64,7 +63,7 @@ return {
     dependencies = 'nvim-tree/nvim-web-devicons',
     opts = {
       sections = {
-        lualine_x = { 'copilot', 'encoding', 'fileformat', 'filetype' },
+        lualine_x = { 'encoding', 'fileformat', 'filetype' },
         lualine_c = {
           {
             function() return require('dap').status() end,
@@ -75,7 +74,6 @@ return {
               return session ~= nil
             end,
           },
-          require('codecompanion._extensions.spinner.styles.lualine').get_lualine_component(),
         },
       },
     },
@@ -105,6 +103,7 @@ return {
         'yaml',
       }
       require 'nvim-treesitter'.install { languages }
+      vim.filetype.add({ extension = { prompt = 'markdown' } })
       vim.api.nvim_create_autocmd('FileType', {
         pattern = languages,
         callback = function()
