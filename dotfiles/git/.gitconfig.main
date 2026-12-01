@@ -1,3 +1,4 @@
+# vi: ft=gitconfig
 [core]
     editor = nvim
     pager = less -F -X -R [color]
