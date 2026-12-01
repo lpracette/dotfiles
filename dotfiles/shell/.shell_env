@@ -7,6 +7,8 @@ export EDITOR=nvim
 export USE_EDITOR=$EDITOR
 export VISUAL=$EDITOR
 export GPG_TTY=${TTY:-$(tty)}
+# macOS caps processes at 256 open files; an octo review fetches every file at once and runs out
+ulimit -n 65536 2>/dev/null
 
 # nojhan/liquidprompt
 export LP_ENABLE_TIME=1

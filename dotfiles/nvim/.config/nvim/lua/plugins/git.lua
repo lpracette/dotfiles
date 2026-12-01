@@ -75,4 +75,59 @@ return {
       },
     },
   },
+  {
+    'pwntester/octo.nvim',
+    cmd = 'Octo',
+    opts = {
+      picker = 'snacks',
+      enable_builtin = true,
+      use_local_fs = true, -- right side of reviews is the real file, so the LSP attaches (needs the PR branch checked out)
+    },
+    keys = {
+      {
+        '<leader>op',
+        '<CMD>Octo pr list<CR>',
+        desc = 'List GitHub PullRequests',
+      },
+      {
+        '<leader>on',
+        '<CMD>Octo notification list<CR>',
+        desc = 'List GitHub Notifications',
+      },
+      {
+        '<leader>os',
+        function() require('octo.utils').create_base_search_command { include_current_repo = true } end,
+        desc = 'Search GitHub',
+      },
+      {
+        -- Octo has no generated-file filter: mark them viewed so ]u / [u skip them
+        '<leader>og',
+        function()
+          local layout = require('octo.reviews').get_current_layout()
+          if not layout then return vim.notify('Not in an Octo review', vim.log.levels.WARN) end
+          local paths = vim.tbl_map(function(f) return f.path end, layout.files)
+          local r = vim.system(vim.list_extend({ 'git', 'check-attr', 'linguist-generated', '--' }, paths), { text = true }):wait()
+          if r.code ~= 0 then return vim.notify('git check-attr: ' .. r.stderr, vim.log.levels.ERROR) end
+          local generated = {}
+          for path, value in r.stdout:gmatch('([^\n]+): linguist%-generated: (%S+)') do
+            generated[path] = value == 'true' or value == 'set'
+          end
+          local n = 0
+          for _, f in ipairs(layout.files) do
+            if generated[f.path] and f.viewed_state ~= 'VIEWED' then
+              f:toggle_viewed()
+              n = n + 1
+            end
+          end
+          vim.notify(('Marking %d generated file(s) as viewed'):format(n))
+        end,
+        desc = 'Octo: mark linguist-generated files as viewed',
+      },
+    },
+    dependencies = {
+      'nvim-lua/plenary.nvim',
+      'folke/snacks.nvim',
+      'nvim-tree/nvim-web-devicons', -- optional if file_panel.icons is a function
+    },
+  },
 }
