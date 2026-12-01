@@ -15,6 +15,8 @@ export LP_ENABLE_TIME=1
 LP_MARK_PREFIX=$'\n'
 LP_MARK_GIT=󰊢
 
+export PSQL_EDITOR="vim -c 'set ft=sql'"
+
 # Homebrew — avoid `brew --prefix` / `brew shellenv` on every startup (~1–2s)
 if [ -x /opt/homebrew/bin/brew ]; then
   export HOMEBREW_PREFIX=/opt/homebrew
@@ -46,6 +48,7 @@ fi
 
 # set PATH so it includes user's private bin if it exists
 [ -d "$HOME/bin" ] && export PATH=$HOME/bin:$PATH
+[ -d "$HOME/.local/bin" ] && export PATH=$PATH:$HOME/.local/bin
 [ -d "/usr/local/sbin" ] && case ":$PATH:" in *":/usr/local/sbin:"*) ;; *) export PATH=/usr/local/sbin:$PATH ;; esac
 
 export GOPATH=$HOME/go
