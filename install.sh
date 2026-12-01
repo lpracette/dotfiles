@@ -103,6 +103,11 @@ for rc in zsh bash; do
     fi
 done
 
+# Same for ~/.gitconfig: `git config --global` writers (e.g. security agents) stay out of the repo.
+[ -L ~/.gitconfig ] && rm ~/.gitconfig
+grep -qF '.gitconfig.main' ~/.gitconfig 2>/dev/null ||
+    printf '[include]\n\tpath = ~/.gitconfig.main\n' >>~/.gitconfig
+
 
 # 12. Create local files if they don't exist
 for f in ~/.vimrc.local ~/.shell_local ~/.Brewfile.local; do
