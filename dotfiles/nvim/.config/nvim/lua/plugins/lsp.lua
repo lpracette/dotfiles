@@ -66,6 +66,24 @@ return {
       vim.lsp.config('*', { capabilities = lsp_capabilities() })
       require('mason').setup()
       require('mason-lspconfig').setup(opts)
+
+      -- Servers reject non-file:// URIs (e.g. gopls: "DocumentURI scheme is not 'file'"),
+      -- so don't start them on fugitive://, octo://, diffview://... buffers.
+      for _, name in ipairs({ 'gopls', 'golangci_lint_ls' }) do
+        local cfg = vim.lsp.config[name]
+        local orig_root_dir, root_markers = cfg.root_dir, cfg.root_markers
+        vim.lsp.config(name, {
+          root_dir = function(bufnr, on_dir)
+            if vim.api.nvim_buf_get_name(bufnr):match('^%a[%w+.-]*://') then return end
+            if type(orig_root_dir) == 'function' then
+              return orig_root_dir(bufnr, on_dir)
+            elseif root_markers then
+              local root = vim.fs.root(bufnr, root_markers)
+              if root then on_dir(root) end
+            end
+          end,
+        })
+      end
     end,
   },
   {
