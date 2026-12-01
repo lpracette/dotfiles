@@ -38,6 +38,14 @@
             "command": "bash ~/.claude/claude-tmux-title.sh idle"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/code/google_drive/ledger-mod/bin/ledger-hook.sh capture"
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -46,6 +54,14 @@
           {
             "type": "command",
             "command": "bash ~/.claude/claude-tmux-title.sh end"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/code/google_drive/ledger-mod/bin/ledger-hook.sh handoff"
           }
         ]
       }
@@ -66,6 +82,16 @@
           {
             "type": "command",
             "command": "bash ~/.claude/claude-tmux-title.sh subagent-stop"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/code/google_drive/ledger-mod/bin/ledger-hook.sh handoff"
           }
         ]
       }

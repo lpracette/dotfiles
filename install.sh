@@ -109,9 +109,9 @@ grep -qF '.gitconfig.main' ~/.gitconfig 2>/dev/null ||
     printf '[include]\n\tpath = ~/.gitconfig.main\n' >>~/.gitconfig
 
 # Claude Code writes machine-specific keys into its (symlinked) settings.json. This git
-# filter keeps them out of commits: autoMode, and plugins from local "directory" marketplaces.
+# filter keeps them out of commits: autoMode, and plugins from local (directory/file) marketplaces.
 git -C "$DOTFILES" config filter.claude-settings.clean \
-    'jq --indent 2 '"'"'del(.autoMode) | [.extraKnownMarketplaces // {} | to_entries[] | select(.value.source.source == "directory") | .key] as $local | if .extraKnownMarketplaces then .extraKnownMarketplaces |= with_entries(select(.key | IN($local[]) | not)) end | if .enabledPlugins then .enabledPlugins |= with_entries(select(.key | split("@") | last | IN($local[]) | not)) end'"'"
+    'jq --indent 2 '"'"'del(.autoMode) | [.extraKnownMarketplaces // {} | to_entries[] | select(.value.source.source | IN("directory", "file")) | .key] as $local | if .extraKnownMarketplaces then .extraKnownMarketplaces |= with_entries(select(.key | IN($local[]) | not)) end | if .enabledPlugins then .enabledPlugins |= with_entries(select(.key | split("@") | last | IN($local[]) | not)) end'"'"
 git -C "$DOTFILES" config filter.claude-settings.smudge cat
 git -C "$DOTFILES" config filter.claude-settings.required true
 
