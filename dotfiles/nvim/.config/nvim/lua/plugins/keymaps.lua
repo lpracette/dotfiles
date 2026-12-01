@@ -4,41 +4,21 @@ return {
   { 'tpope/vim-repeat' },
   { 'tpope/vim-abolish' },
   {
-    'mrjones2014/smart-splits.nvim',
+    'smart-splits-nvim/smart-splits.nvim',
+    dependencies = {
+      { 'smart-splits-nvim/backend-tmux', main = 'smart-splits-backend-tmux' },
+    },
     config = function()
       local splits = require('smart-splits')
 
       splits.setup({
-        -- The 'at_edge' hook triggers when you try to move out of a Vim split
-        -- but are already at the border.
-        at_edge = function(ctx)
-          local direction = ctx.direction
-
-          -- 1. Configuration: Map directions to Tmux variables and Flags
-          local tmux_config = {
-            left = { var = 'pane_at_left', flag = '-L' },
-            down = { var = 'pane_at_bottom', flag = '-D' },
-            up = { var = 'pane_at_top', flag = '-U' },
-            right = { var = 'pane_at_right', flag = '-R' },
-          }
-
-          local config = tmux_config[direction]
-          if not config then return end
-
-          -- 2. Check: Are we at the edge of the Tmux window?
-          -- We use vim.fn.system to query Tmux directly.
-          -- The result usually contains a newline (e.g., "1\n"), so we strip it or check substring.
-          local result = vim.fn.system('tmux display-message -p "#{' .. config.var .. '}"')
-
-          -- 3. Decision Logic
-          if result:find('1') then
-            -- CASE A: Double Edge (Vim Edge + Tmux Edge) -> Switch AeroSpace Window
-            vim.fn.system('aerospace focus --boundaries all-monitors-outer-frame ' .. direction)
-          else
-            -- CASE B: Vim Edge only -> Switch Tmux Pane manually
-            vim.fn.system('tmux select-pane ' .. config.flag)
-          end
-        end,
+        mux = { backend = 'smart-splits-backend-tmux' },
+        move = {
+          -- Only reached at the edge of both Vim and tmux: hand off to AeroSpace.
+          at_edge = function(ctx)
+            vim.fn.system('aerospace focus --boundaries all-monitors-outer-frame ' .. ctx.direction)
+          end,
+        },
       })
 
       -- resizing splits
@@ -53,7 +33,6 @@ return {
       vim.keymap.set('n', '<C-j>', splits.move_cursor_down)
       vim.keymap.set('n', '<C-k>', splits.move_cursor_up)
       vim.keymap.set('n', '<C-l>', splits.move_cursor_right)
-      vim.keymap.set('n', '<C-\\>', splits.move_cursor_previous)
     end,
   },
   {
