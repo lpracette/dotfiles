@@ -1,61 +1,98 @@
 return {
   { 'nvim-tree/nvim-web-devicons' },
   {
-    'akinsho/bufferline.nvim',
+    'willothy/nvim-cokeline',
     dependencies = 'nvim-tree/nvim-web-devicons',
-    opts = {
-      options = {
-        numbers = 'buffer_id',
-      },
-    },
-    config = function(_, opts)
-      require('bufferline').setup(opts)
+    config = function()
+      local left_cap, right_cap = '\238\130\188', '\238\130\190' -- U+E0BC / U+E0BE (trapezoid tab caps)
 
-      local function set_bufferline_highlights()
-        local normal = vim.api.nvim_get_hl(0, { name = 'Normal' })
-        local cursorline = vim.api.nvim_get_hl(0, { name = 'CursorLine' })
-        local string_hl = vim.api.nvim_get_hl(0, { name = 'String' })
-        local tabline = vim.api.nvim_get_hl(0, { name = 'TabLine' })
+      -- vscode.colors already returns the right light/dark variant, so
+      -- these tabs always match what's on screen.
+      local colors
+      local function refresh_colors() colors = require('vscode.colors').get_colors() end
+      refresh_colors()
+      -- auto-dark-mode re-applies the colorscheme on light/dark switch
+      vim.api.nvim_create_autocmd('ColorScheme', { callback = refresh_colors })
 
-        local selected_fg = normal.fg or string_hl.fg
-        local selected_bg = cursorline.bg or normal.bg
-        local inactive_fg = tabline.fg or normal.fg
-        local inactive_bg = tabline.bg or normal.bg
-        local indicator_fg = string_hl.fg or selected_fg
+      local history = require('cokeline.history')
 
-        vim.api.nvim_set_hl(0, 'BufferLineBufferSelected', {
-          fg = selected_fg,
-          bg = selected_bg,
-          bold = true,
-        })
-        vim.api.nvim_set_hl(0, 'BufferLineNumbersSelected', {
-          fg = selected_fg,
-          bg = selected_bg,
-          bold = true,
-        })
-        vim.api.nvim_set_hl(0, 'BufferLineIndicatorSelected', {
-          fg = indicator_fg,
-          bg = selected_bg,
-        })
-        vim.api.nvim_set_hl(0, 'BufferLineBufferVisible', {
-          fg = inactive_fg,
-          bg = inactive_bg,
-        })
-        vim.api.nvim_set_hl(0, 'BufferLineNumbersVisible', {
-          fg = inactive_fg,
-          bg = inactive_bg,
-        })
-        vim.api.nvim_set_hl(0, 'BufferLineBackground', {
-          fg = inactive_fg,
-          bg = inactive_bg,
-        })
+      -- Previous-window tab, mirroring tmux: vscSelection is vscode's
+      -- own "selected but not focused" color.
+      local function is_previous(buffer)
+        if buffer.is_focused then return false end
+        local last = history:last()
+        return last ~= nil and last.number == buffer.number
       end
 
-      set_bufferline_highlights()
+      -- vscTabOther (vscode's real "unfocused tab" shade) instead of
+      -- vscCursorDarkDark, which was nearly identical to the fill
+      -- color and made inactive tabs barely readable.
+      local function tab_bg(buffer)
+        if buffer.is_focused then return colors.vscBlue end
+        if is_previous(buffer) then return colors.vscSelection end
+        return colors.vscTabOther
+      end
+      local function tab_fg(buffer)
+        if buffer.is_focused then return colors.vscBack end
+        return colors.vscFront
+      end
+      local function tab_bold(buffer) return buffer.is_focused or is_previous(buffer) end
+      local function fill_bg() return colors.vscBack end
 
-      vim.api.nvim_create_autocmd('ColorScheme', {
-        callback = set_bufferline_highlights,
+      require('cokeline').setup({
+        fill_hl = 'TabLineFill',
+        default_hl = {
+          fg = tab_fg,
+          bg = tab_bg,
+          bold = tab_bold,
+        },
+        components = {
+          {
+            -- Gap between tabs.
+            text = ' ',
+            bg = fill_bg,
+          },
+          {
+            -- E0BC/E0BE are half-cell diagonal triangles, painted in
+            -- `fg` over a `bg`-filled cell -- opposite of rounded caps,
+            -- where `fg` is the tab's own color.
+            text = left_cap,
+            fg = fill_bg,
+            bg = tab_bg,
+          },
+          {
+            text = function(buffer) return ' ' .. buffer.number .. ' ' end,
+          },
+          {
+            text = function(buffer) return ' ' .. buffer.devicon.icon .. ' ' end,
+            fg = function(buffer)
+              if buffer.is_focused or is_previous(buffer) then return tab_fg(buffer) end
+              return buffer.devicon.color
+            end,
+          },
+          {
+            text = function(buffer) return buffer.filename .. ' ' end,
+          },
+          {
+            text = ' \239\128\141 ', -- U+F00D nf-fa-times
+            fg = tab_fg,
+            on_click = function(_, _, _, _, buffer) buffer:delete() end,
+          },
+          {
+            text = ' ',
+          },
+          {
+            -- Closing cap, mirrors the opening one.
+            text = right_cap,
+            fg = fill_bg,
+            bg = tab_bg,
+          },
+        },
       })
+
+      local map = vim.api.nvim_set_keymap
+      map('n', '<S-Tab>', '<Plug>(cokeline-focus-prev)', { silent = true })
+      map('n', '<Tab>', '<Plug>(cokeline-focus-next)', { silent = true })
     end,
   },
   {

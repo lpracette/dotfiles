@@ -26,7 +26,19 @@ vim.keymap.set('n', '<leader>rx', set_random_colorscheme, { desc = 'Random color
 
 return {
   -- Automatically switch between light and dark mode based on system settings
-  { 'f-person/auto-dark-mode.nvim', opts = {} },
+  {
+    'f-person/auto-dark-mode.nvim',
+    opts = {
+      set_dark_mode = function()
+        vim.o.background = 'dark'
+        vim.cmd.colorscheme(vim.g.colors_name or 'vscode')
+      end,
+      set_light_mode = function()
+        vim.o.background = 'light'
+        vim.cmd.colorscheme(vim.g.colors_name or 'vscode')
+      end,
+    },
+  },
 
   -- Default theme at startup; others deferred until :colorscheme / <leader>rx
   {
