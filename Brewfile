@@ -1,6 +1,5 @@
 tap "dsully/tap"
 #tap "nikitabobko/tap"
-tap "darrylmorley/whatcable"
 
 
 brew "dsully/tap/macos-defaults"
@@ -53,7 +52,6 @@ cask "meld"
 # cask "visual-studio-code"
 #cask "dbeaver-community"
 # cask "cursor"
-cask "darrylmorley/whatcable/whatcable"
 
 # cask "nikitabobko/tap/aerospace"
 

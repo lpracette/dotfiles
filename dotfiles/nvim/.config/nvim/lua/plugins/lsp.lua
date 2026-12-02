@@ -96,7 +96,6 @@ return {
         'ruff',
         'prettier',
         'shfmt',
-        'npm-groovy-lint',
       },
     },
   },
