@@ -2,7 +2,8 @@
 
 My dotfiles for macos, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-see [install.sh](https://github.com/lpracette/dotfiles/blob/master/install.sh)
+see [install.sh](https://github.com/lpracette/dotfiles/blob/master/install.sh) (installs pinned versions, never upgrades)
+and run [update.sh](https://github.com/lpracette/dotfiles/blob/master/update.sh) weekly to stay patched.
 
 
 ## Quick oneliner for a very basic vim config

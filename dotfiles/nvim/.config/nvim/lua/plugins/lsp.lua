@@ -59,8 +59,7 @@ return {
       'saghen/blink.cmp',
     },
     opts = {
-      ensure_installed = { 'pyright', 'tflint', 'gopls', 'golangci_lint_ls', 'lua_ls', 'marksman', 'jsonls', 'yamlls' },
-      automatic_enable = true,
+      automatic_enable = true, -- servers are installed by mason-tool-installer below
     },
     config = function(_, opts)
       vim.lsp.config('*', { capabilities = lsp_capabilities() })
@@ -90,7 +89,9 @@ return {
     'WhoIsSethDaniel/mason-tool-installer.nvim',
     dependencies = { 'mason-org/mason.nvim' },
     opts = {
+      -- One list for servers and tools, so update.sh's :MasonToolsUpdateSync covers all of them
       ensure_installed = {
+        'pyright', 'tflint', 'gopls', 'golangci_lint_ls', 'lua_ls', 'marksman', 'jsonls', 'yamlls',
         'stylua',
         'gofumpt',
         'ruff',

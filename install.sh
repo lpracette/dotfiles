@@ -26,12 +26,12 @@ if ! command -v brew >/dev/null; then
     eval "$(/opt/homebrew/bin/brew shellenv)" # https://docs.brew.sh/FAQ#why-should-i-install-homebrew-in-the-default-location
 fi
 
-# Install/update Homebrew packages
-echo -e "\n📦 Installing/updating Homebrew packages... 📦\n"
+# Install Homebrew packages
+echo -e "\n📦 Installing Homebrew packages... 📦\n"
 export HOMEBREW_NO_ENV_HINTS=1
-brew bundle --file=$DOTFILES/Brewfile
+brew bundle --no-upgrade --file=$DOTFILES/Brewfile
 if [ -f ~/.Brewfile.local ]; then
-    brew bundle --file=~/.Brewfile.local
+    brew bundle --no-upgrade --file=~/.Brewfile.local
 fi
 
 # Ensure required commands are installed
@@ -56,24 +56,16 @@ for pkg in $(ls "$DOTFILES/dotfiles"); do
     stow -v -t "$HOME" -d "$DOTFILES/dotfiles" "$pkg"
 done
 
-# Install/update Neovim plugins
-echo -e "\n✨ Installing/updating Neovim plugins... ✨\n"
-nvim --headless "+Lazy! update" +qa | grep -E "pull|HEAD is now at" || true
-nvim --headless -c ":MasonUpdate" -c "quitall" || true
+# Install Neovim plugins
+echo -e "\n✨ Installing Neovim plugins... ✨\n"
+# Versions come from lazy-lock.json; update.sh moves them forward.
+nvim --headless "+Lazy! restore" +qa || true
+nvim --headless -c "MasonToolsInstallSync" -c "quitall" || true
 
-# Install/update zsh plugins
-if [ -f ~/.zshrc ]; then
-    if grep -q antidote ~/.zshrc.main; then
-        echo -e "\n🐚 Installing/updating zsh plugins... 🐚\n"
-        zsh -c "source ~/.zshrc && antidote update"
-    fi
-fi
-
-# Install/update tmux plugins
+# Install tmux plugins
 if [ -d ~/.tmux/plugins/tpm ]; then
-    echo -e "\n  Installing/updating tmux plugins... \n"
+    echo -e "\n  Installing tmux plugins... \n"
     ~/.tmux/plugins/tpm/bin/install_plugins
-    ~/.tmux/plugins/tpm/bin/update_plugins all
 fi
 
 # Apply macOS settings
