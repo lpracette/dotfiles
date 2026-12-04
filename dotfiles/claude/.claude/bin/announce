@@ -1,0 +1,5 @@
+#!/bin/bash
+# Stores what to say when this Claude turn ends; claude-tmux-title.sh speaks it after a delay.
+[ -n "$TMUX_PANE" ] || { say "$*" & exit 0; }
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/claude-tmux"
+mkdir -p "$dir" && printf '%s\n' "$*" >"$dir/${TMUX_PANE#%}.say"

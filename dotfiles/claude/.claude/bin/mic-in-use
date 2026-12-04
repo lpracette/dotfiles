@@ -1,0 +1,19 @@
+#!/usr/bin/env swift
+// Exits 0 when any audio input device is in use by some process (a Meet tab, a Slack huddle), 1 otherwise.
+import CoreAudio
+import Foundation
+
+func property<T>(_ obj: AudioObjectID, _ selector: AudioObjectPropertySelector, _ scope: AudioObjectPropertyScope, _ empty: T) -> [T] {
+    var addr = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+    var size: UInt32 = 0
+    guard AudioObjectGetPropertyDataSize(obj, &addr, 0, nil, &size) == noErr, size > 0 else { return [] }
+    var out = [T](repeating: empty, count: Int(size) / MemoryLayout<T>.stride)
+    guard (out.withUnsafeMutableBytes { AudioObjectGetPropertyData(obj, &addr, 0, nil, &size, $0.baseAddress!) }) == noErr else { return [] }
+    return out
+}
+
+let devices = property(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices, kAudioObjectPropertyScopeGlobal, AudioObjectID(0))
+for dev in devices where !property(dev, kAudioDevicePropertyStreams, kAudioObjectPropertyScopeInput, AudioStreamID(0)).isEmpty {
+    if property(dev, kAudioDevicePropertyDeviceIsRunningSomewhere, kAudioObjectPropertyScopeGlobal, UInt32(0)).first ?? 0 != 0 { exit(0) }
+}
+exit(1)

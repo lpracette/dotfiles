@@ -118,6 +118,30 @@ waiting) icon=$ICON_WAITING ;;
 esac
 title="$icon $label"
 
+# When a turn ends, speak what ~/.claude/bin/announce stored (or a generic line) after a
+# delay, so Louis hears it only if he hasn't come back; a silent banner instead while a
+# microphone is in use (a call). Not while sub-agents run: the turn isn't really over.
+ANNOUNCE_DELAY=${ANNOUNCE_DELAY:-20}
+if [ "$event" = idle ]; then
+    msg=$(cat "$key.say" 2>/dev/null)
+    rm -f "$key.say"
+    if [ "${active:-0}" -eq 0 ] && command -v say >/dev/null; then
+        turn="$$.$(date +%s)"
+        echo "$turn" >"$key.turn"
+        (
+            sleep "$ANNOUNCE_DELAY"
+            [ "$(cat "$key.turn" 2>/dev/null)" = "$turn" ] || exit 0
+            [ "$(cat "$key.state" 2>/dev/null)" = working ] && exit 0
+            msg=${msg:-"$label is waiting for you"}
+            if "$HOME/.claude/bin/mic-in-use"; then
+                osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title (item 2 of argv)' -e 'end run' "$msg" "$label"
+            else
+                say "$msg"
+            fi
+        ) </dev/null >/dev/null 2>&1 &
+    fi
+fi
+
 # Optional ledger summary `todo=<n> prs=<m>`, written by a ledger mod (nothing here needs
 # it): my open todos, and my PRs that need me. The tab shows it after the label, in the
 # @st_attn colour while a PR needs me.
