@@ -105,6 +105,19 @@ vim.keymap.set('n', 'gF', function()
   end
 end, { desc = 'Smart gF: jump to file|line|col or fallback' })
 
+-- gK: macOS Dictionary definition of the word under the cursor, in a float (no app switch)
+local dict_js = [[
+ObjC.import('CoreServices')
+function run(argv) {
+  return ObjC.castRefToObject($.DCSCopyTextDefinition(null, $(argv[0]), $.CFRangeMake(0, argv[0].length))).js
+}]]
+vim.keymap.set('n', 'gK', function()
+  local word = vim.fn.expand('<cword>')
+  local def = vim.trim(vim.system({ 'osascript', '-l', 'JavaScript', '-e', dict_js, word }):wait().stdout)
+  if def == '' then return vim.notify('No definition for ' .. word) end
+  vim.lsp.util.open_floating_preview(vim.split(def, ' • '), 'markdown', { max_width = 80, wrap = true, border = 'rounded' })
+end, { desc = 'macOS Dictionary definition' })
+
 -- Highlighting
 vim.api.nvim_set_hl(0, 'CopilotSuggestion', { fg = '#808080' })
 

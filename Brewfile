@@ -40,7 +40,6 @@ brew "tree-sitter-cli"
 brew "uv"
 brew "watch"
 brew "wget"
-brew "wordnet"
 brew "yarn"
 brew "yq"
 

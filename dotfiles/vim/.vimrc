@@ -55,7 +55,6 @@ endif
 " Fuzzy search plugins
 Plug 'junegunn/fzf', { 'dir': '~/.fzf', 'do': './install --all' }  " A command-line fuzzy finder
 Plug 'junegunn/fzf.vim'  " Fuzzy finder for Vim
-Plug 'Avi-D-coder/fzf-wordnet.vim'  " Dictionary completion powered by FZF and Wordnet for vim and your terminal
 Plug 'nvim-lua/plenary.nvim'  " All the lua functions I don't want to write twice
 Plug 'nvim-telescope/telescope.nvim'  " A highly extendable fuzzy finder over lists
 Plug 'fannheyward/telescope-coc.nvim'  " coc.nvim integration for telescope.nvim
@@ -512,28 +511,11 @@ function! FzfSpellSink(word)
 endfunction
 function! Gitmoji()
     let suggestions = emoji#list()
-  if executable('wn')
-      return fzf#run({'source': suggestions, 'sink': function("FzfSpellSink"), 'down': '30%', 'options': ['--preview', 'wn {} -over']})
-  else
-      return fzf#run({'source': suggestions, 'sink': function("FzfSpellSink"), 'down': '30%'})
-  endif
+    return fzf#run({'source': suggestions, 'sink': function("FzfSpellSink"), 'down': '30%'})
 endfunction
 nnoremap <silent> <leader>x :call Gitmoji()<CR>
 
  
-" " Spell suggestions: https://coreyja.com/vim-spelling-suggestions-fzf/  
-" function! FzfSpellSink(word)
-"   exe 'normal! "_ciw'.a:word
-" endfunction
-" function! FzfSpell()
-"   let suggestions = spellsuggest(expand("<cword>"))
-"   if executable('wn') h
-"       return fzf#run({'source': suggestions, 'sink': function("FzfSpellSink"), 'down': '30%', 'options': ['--preview', 'wn {} -over']})
-"   else
-"       return fzf#run({'source': suggestions, 'sink': function("FzfSpellSink"), 'down': '30%'})
-"   endif
-" endfunction
-" nnoremap <silent> <leader>z :call FzfSpell()<CR>
 nnoremap <silent> <leader>z :Telescope spell_suggest<CR>
 
 
@@ -708,10 +690,6 @@ nnoremap <leader>ccr :CopilotChatReview<CR>
 nnoremap <leader>ccb :call QuickChat()<CR>
 
 
-
-" fzf-wordnet.vim
-" ------------
-imap <C-S> <Plug>(fzf-complete-wordnet)
 
 
 " junegunn/vim-easy-align
