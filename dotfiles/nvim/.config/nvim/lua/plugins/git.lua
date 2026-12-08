@@ -78,6 +78,23 @@ return {
   {
     'pwntester/octo.nvim',
     cmd = 'Octo',
+    init = function()
+      -- Visual version of octo's <localleader><space> in the file panel: mark the selected files viewed
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = 'octo_panel',
+        callback = function(ev)
+          vim.keymap.set('x', '<localleader><space>', function()
+            local files = require('octo.reviews').get_current_layout().file_panel.files
+            local from, to = vim.fn.line('v'), vim.fn.line('.')
+            for line = math.min(from, to), math.max(from, to) do
+              local f = files[line - 1] -- line 1 is the "Files changed" header
+              if f and f.viewed_state ~= 'VIEWED' then f:toggle_viewed() end
+            end
+            vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'n', false)
+          end, { buffer = ev.buf, desc = 'Octo: mark selected files viewed' })
+        end,
+      })
+    end,
     opts = {
       picker = 'snacks',
       enable_builtin = true,
