@@ -119,8 +119,9 @@ esac
 title="$icon $label"
 
 # When a turn ends, speak what ~/.claude/bin/announce stored (or a generic line) after a
-# delay, so Louis hears it only if he hasn't come back; a silent banner instead while a
-# microphone is in use (a call). Not while sub-agents run: the turn isn't really over.
+# delay, so Louis hears it only if he hasn't come back; only the silent banner while a
+# microphone is in use (a call) or the output is muted. Not while sub-agents run: the turn
+# isn't really over.
 ANNOUNCE_DELAY=${ANNOUNCE_DELAY:-20}
 if [ "$event" = idle ]; then
     msg=$(cat "$key.say" 2>/dev/null)
@@ -133,10 +134,15 @@ if [ "$event" = idle ]; then
             [ "$(cat "$key.turn" 2>/dev/null)" = "$turn" ] || exit 0
             [ "$(cat "$key.state" 2>/dev/null)" = working ] && exit 0
             msg=${msg:-"$label is waiting for you"}
-            if "$HOME/.claude/bin/mic-in-use"; then
+            # Banner always, so Notification Center keeps a history of what was said. With
+            # terminal-notifier (when allowed) a click brings up iTerm2 on this pane; osascript can't.
+            t=$(command -v tmux)
+            terminal-notifier -title "$label" -message "$msg" -activate com.googlecode.iterm2 \
+                -execute "$t switch-client -t '$TMUX_PANE' \\; select-window -t '$TMUX_PANE' \\; select-pane -t '$TMUX_PANE'" ||
                 osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title (item 2 of argv)' -e 'end run' "$msg" "$label"
-            else
-                say "$msg"
+            if ! "$HOME/.claude/bin/mic-in-use" && [ "$(osascript -e 'output muted of (get volume settings)')" != true ]; then
+                # One voice at a time across sessions, with a pause to switch context.
+                lockf -k "$dir/say.lock" sh -c 'say "$1"; sleep 2' _ "$msg"
             fi
         ) </dev/null >/dev/null 2>&1 &
     fi
